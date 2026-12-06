@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>Área do cliente | Bué de Alimentos</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17241d;
+      --muted: #78827b;
+      --line: #e8ede8;
+      --surface: #fff;
+      --canvas: #f5f7f4;
+      --green: #27734c;
+      --green-dark: #1d5b3b;
+      --yellow: #f4c542;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { min-width: 320px; min-height: 100vh; margin: 0; background: var(--canvas); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: grid; min-height: 100vh; grid-template-columns: 248px minmax(0, 1fr); }
+    .sidebar { position: sticky; top: 0; display: flex; height: 100vh; min-width: 0; flex-direction: column; gap: 20px; overflow-y: auto; padding: 24px 16px; background: #14251c; color: white; }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 4px 8px 18px; color: inherit; text-decoration: none; }
+    .brand-mark { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border-radius: 13px; background: #d7eddd; color: var(--green-dark); font-weight: 850; }
+    .brand strong, .brand small { display: block; overflow-wrap: anywhere; }
+    .brand strong { font-size: 13px; }
+    .brand small { margin-top: 4px; color: #a4b7aa; font-size: 11px; }
+    .nav-label { margin: 0 10px 8px; color: #82988a; font-size: 10px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    .nav { display: grid; gap: 5px; }
+    .nav button { display: flex; min-height: 44px; align-items: center; gap: 11px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: #c2cec5; text-align: left; }
+    .nav button:hover, .nav button[aria-current="page"] { background: #2a6847; color: white; }
+    .nav-icon { display: inline-grid; width: 21px; place-items: center; font-size: 16px; }
+    .nav-count { margin-left: auto; padding: 2px 7px; border-radius: 999px; background: #f4c542; color: #30210a; font-size: 11px; font-weight: 800; }
+    .sidebar-bottom { margin-top: auto; padding: 16px 8px 0; border-top: 1px solid rgba(255,255,255,.12); }
+    .sidebar-bottom a { color: #e3f0e7; font-size: 12px; text-decoration: none; }
+    .workspace { min-width: 0; padding: 0 clamp(16px, 4vw, 48px) 48px; }
+    .topbar { display: flex; min-height: 68px; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid var(--line); }
+    .topbar p { margin: 0; color: var(--muted); font-size: 13px; }
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .avatar { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 50%; background: #eaf4ed; color: var(--green-dark); font-weight: 800; }
+    .button { display: inline-flex; min-height: 40px; align-items: center; justify-content: center; gap: 8px; padding: 9px 13px; border: 1px solid transparent; border-radius: 9px; font-size: 13px; font-weight: 700; }
+    .button-primary { background: var(--green); color: white; }
+    .button-primary:hover { background: var(--green-dark); }
+    .button-secondary { border-color: var(--line); background: white; color: var(--ink); }
+    .button-danger { border-color: #f0d7d7; background: #fff7f7; color: #9c3434; }
+    .button:disabled { cursor: wait; opacity: .65; }
+    .content { width: min(100%, 1120px); margin: 0 auto; }
+    .view { padding-top: 30px; }
+    .view-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: 20px; }
+    .eyebrow { margin: 0 0 7px; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1, h2, h3, p { overflow-wrap: anywhere; }
+    h1 { margin: 0; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.04em; }
+    .view-heading p { margin: 8px 0 0; color: var(--muted); line-height: 1.6; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .toolbar input, .toolbar select, .field input, .field textarea, .field select { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid #dfe6e0; border-radius: 9px; background: white; color: var(--ink); }
+    .toolbar input { flex: 1 1 220px; }
+    .toolbar select { flex: 0 1 220px; }
+    .product-grid, .promotion-grid, .notification-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+    .product-card, .promotion-card, .notification-card, .faq-card, .cart-panel, .settings-panel, .support-card { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 13px; background: white; box-shadow: 0 8px 25px rgba(27,50,36,.035); }
+    .product-image { display: grid; width: 100%; height: 145px; place-items: center; overflow: hidden; border-radius: 9px; background: #f2f5f2; color: var(--muted); }
+    .product-image img { width: 100%; height: 100%; object-fit: cover; }
+    .product-card-top { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+    .product-category { margin: 12px 0 5px; color: var(--green); font-size: 11px; font-weight: 750; }
+    .product-card h3 { margin: 4px 0 7px; font-size: 15px; }
+    .product-description { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .product-price { margin: 11px 0; font-weight: 800; }
+    .product-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+    .product-actions .button { flex: 1 1 auto; }
+    .favorite-button { display: grid; width: 37px; height: 37px; flex: 0 0 auto; place-items: center; border: 1px solid var(--line); border-radius: 10px; background: white; color: #758078; font-size: 19px; }
+    .favorite-button[aria-pressed="true"] { border-color: #f1c6c6; background: #fff0f0; color: #cb4141; }
+    .empty-state, .loading-state { grid-column: 1 / -1; margin: 0; padding: 24px; border: 1px dashed #cfd9cf; border-radius: 12px; color: var(--muted); text-align: center; }
+    .promotion-card h3, .notification-card h3, .faq-card h3 { margin: 0 0 8px; }
+    .promotion-card p, .notification-card p, .faq-card p { color: var(--muted); line-height: 1.6; white-space: pre-wrap; }
+    .notification-card.is-unread { border-color: #e9c542; background: #fffdf5; }
+    .notification-meta { color: var(--muted); font-size: 11px; }
+    .cart-layout { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, .7fr); gap: 16px; align-items: start; }
+    .cart-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+    .cart-item:last-child { border-bottom: 0; }
+    .cart-item p { margin: 0; }
+    .cart-quantity { display: flex; align-items: center; gap: 7px; }
+    .cart-quantity button { width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 8px; background: white; }
+    .cart-total { display: flex; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-weight: 800; }
+    .field { display: grid; gap: 7px; margin-top: 14px; }
+    .field label { font-size: 12px; font-weight: 700; }
+    .field textarea { min-height: 100px; resize: vertical; }
+    .settings-panel { margin-bottom: 16px; }
+    .status { min-height: 20px; margin: 8px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .status.is-error { color: #9c3434; }
+    .support-list { display: grid; gap: 12px; margin-top: 20px; }
+    .support-card h3 { margin: 0 0 8px; }
+    .support-meta { color: var(--muted); font-size: 11px; }
+    .support-text { white-space: pre-wrap; line-height: 1.6; }
+    .support-reply { margin-top: 12px; padding: 12px; border-radius: 9px; background: #eef7f0; }
+    .blocked-banner { margin: 18px 0 0; padding: 16px; border: 1px solid #e8baba; border-radius: 12px; background: #fff3f3; color: #752d2d; line-height: 1.6; }
+    .blocked-banner strong { display: block; margin-bottom: 5px; }
+    .blocked-banner p { margin: 5px 0 0; overflow-wrap: anywhere; }
+    .mobile-menu { display: none; }
+    .tour-backdrop { position: fixed; z-index: 70; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(15,29,20,.62); }
+    .tour-dialog { width: min(100%, 430px); padding: 25px; border: 3px solid var(--yellow); border-radius: 18px; background: white; box-shadow: 0 25px 80px rgba(0,0,0,.28); }
+    .tour-dialog h2 { margin: 0 0 10px; }
+    .tour-dialog p { color: #4b584e; line-height: 1.65; }
+    .tour-arrow { color: #bd8c00; font-size: 28px; font-weight: 900; }
+    .tour-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-top: 18px; }
+    .tour-highlight { position: relative; z-index: 65 !important; outline: 4px solid var(--yellow) !important; outline-offset: 3px; box-shadow: 0 0 0 999px rgba(15,29,20,.58) !important; }
+    .tour-highlight::after { position: absolute; z-index: 66; top: -25px; right: -14px; color: var(--yellow); content: "➜"; font-size: 30px; font-weight: 900; }
+    .toast { position: fixed; z-index: 90; right: 20px; bottom: 20px; max-width: min(420px, calc(100vw - 40px)); padding: 13px 16px; border-radius: 10px; background: #14251c; color: white; box-shadow: 0 10px 30px rgba(0,0,0,.2); }
+
+    @media (max-width: 820px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: fixed; z-index: 55; inset: 0 auto 0 0; width: min(290px, 84vw); height: 100dvh; transform: translateX(-105%); transition: transform .2s ease; }
+      .sidebar.is-open { transform: translateX(0); }
+      .mobile-menu { display: inline-flex; }
+      .workspace { padding-right: 16px; padding-left: 16px; }
+      .cart-layout { grid-template-columns: 1fr; }
+      body.menu-open::after { position: fixed; z-index: 50; inset: 0; background: rgba(0,0,0,.4); content: ""; }
+    }
+    @media (max-width: 520px) {
+      .topbar { min-height: 60px; }
+      .topbar p { font-size: 11px; }
+      .avatar { display: none; }
+      .view { padding-top: 22px; }
+      .product-grid, .promotion-grid, .notification-list { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="customerSidebar" aria-label="Navegação do cliente">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" id="brandMark" aria-hidden="true">B</span>
+        <span><strong id="storeName">A processar...</strong><small>Área do cliente</small></span>
+      </a>
+      <div>
+        <p class="nav-label">A minha conta</p>
+        <nav class="nav">
+          <button type="button" data-section="inicio" data-tour="inicio" aria-current="page"><span class="nav-icon">⌂</span>Início</button>
+          <button type="button" data-section="promocoes" data-tour="promocoes"><span class="nav-icon">✦</span>Promoções</button>
+          <button type="button" data-section="favoritos" data-tour="favoritos"><span class="nav-icon">♡</span>Favoritos</button>
+          <button type="button" data-section="carrinho" data-tour="carrinho"><span class="nav-icon">🛒</span>Carrinho<span class="nav-count" id="cartCount" hidden>0</span></button>
+          <button type="button" data-section="notificacoes" data-tour="notificacoes"><span class="nav-icon">♢</span>Notificações<span class="nav-count" id="notificationCount" hidden>0</span></button>
+          <button type="button" data-section="suporte" data-tour="suporte"><span class="nav-icon">✉</span>Dúvidas e reclamações</button>
+          <button type="button" data-section="faqs" data-tour="faqs"><span class="nav-icon">?</span>Perguntas frequentes</button>
+          <button type="button" data-section="definicoes" data-tour="definicoes"><span class="nav-icon">⚙</span>Definições</button>
+        </nav>
+      </div>
+      <div class="sidebar-bottom"><a href="index.html">← Voltar à loja</a></div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-actions">
+          <button class="button button-secondary mobile-menu" id="mobileMenuButton" type="button" aria-label="Abrir navegação">☰</button>
+          <p>Bem-vindo, <strong id="customerName">A processar...</strong></p>
+        </div>
+        <div class="topbar-actions">
+          <span class="avatar" id="customerAvatar" aria-hidden="true">C</span>
+          <button class="button button-secondary" id="logoutButton" type="button">Terminar sessão</button>
+        </div>
+      </header>
+
+      <div class="blocked-banner" id="accountBlockedBanner" role="alert" hidden>
+        <strong>A sua conta está bloqueada para compras.</strong>
+        <p id="accountBlockedReason"></p>
+        <p>Pode consultar os produtos e enviar dúvidas ou reclamações à equipa para tentar resolver a situação.</p>
+      </div>
+
+      <div class="content">
+        <section class="view" id="view-inicio" data-view="inicio">
+          <div class="view-heading"><div><p class="eyebrow">A sua loja</p><h1>Encontre os seus favoritos</h1><p>Explore os produtos e guarde os que quer encontrar mais tarde.</p></div></div>
+          <div class="toolbar">
+            <input id="productSearch" type="search" placeholder="Pesquisar produtos..." aria-label="Pesquisar produtos">
+            <select id="categoryFilter" aria-label="Filtrar por categoria"><option value="">Todas as categorias</option></select>
+          </div>
+          <div class="product-grid" id="productGrid" aria-live="polite" aria-busy="true"><p class="loading-state">A processar...</p></div>
+        </section>
+
+        <section class="view" id="view-promocoes" data-view="promocoes" hidden>
+          <div class="view-heading"><div><p class="eyebrow">Novidades</p><h1>Promoções</h1><p>Consulte as ofertas disponíveis na loja.</p></div></div>
+          <div class="promotion-grid" id="promotionGrid" aria-live="polite" aria-busy="true"><p class="loading-state">A processar...</p></div>
+        </section>
+
+        <section class="view" id="view-favoritos" data-view="favoritos" hidden>
+          <div class="view-heading"><div><p class="eyebrow">Guardados para si</p><h1>Os meus favoritos</h1><p>Os produtos favoritos acompanham a sua conta em todos os dispositivos.</p></div></div>
+          <div class="product-grid" id="favoriteGrid" aria-live="polite" aria-busy="true"><p class="loading-state">A processar...</p></div>
+        </section>
+
+        <section class="view" id="view-carrinho" data-view="carrinho" hidden>
+          <div class="view-heading"><div><p class="eyebrow">A sua encomenda</p><h1>Carrinho</h1><p>Reveja os produtos antes de enviar o pedido à loja.</p></div></div>
+          <div class="cart-layout">
+            <div class="cart-panel"><div id="cartItems" aria-live="polite"></div><div class="cart-total"><span>Total</span><strong id="cartTotal">0 Kz</strong></div></div>
+            <form class="cart-panel" id="checkoutForm">
+              <h2>Dados de entrega</h2>
+              <div class="field"><label for="checkoutName">Nome</label><input id="checkoutName" required maxlength="120" autocomplete="name"></div>
+              <div class="field"><label for="checkoutPhone">Telefone</label><input id="checkoutPhone" required maxlength="40" autocomplete="tel"></div>
+              <div class="field"><label for="checkoutAddress">Morada de entrega</label><textarea id="checkoutAddress" required maxlength="500" autocomplete="street-address"></textarea></div>
+              <button class="button button-primary" type="submit" id="checkoutButton">Enviar pedido</button>
+              <p class="status" id="checkoutStatus" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+        </section>
+
+        <section class="view" id="view-notificacoes" data-view="notificacoes" hidden>
+          <div class="view-heading"><div><p class="eyebrow">Atualizações da loja</p><h1>Notificações</h1><p>Respostas às suas mensagens e novas promoções.</p></div><button class="button button-secondary" id="refreshNotifications" type="button">Atualizar</button></div>
+          <div class="notification-list" id="notificationList" aria-live="polite" aria-busy="true"><p class="loading-state">A processar...</p></div>
+        </section>
+
+        <section class="view" id="view-suporte" data-view="suporte" hidden>
+          <div class="view-heading"><div><p class="eyebrow">Estamos aqui para ajudar</p><h1>Dúvidas e reclamações</h1><p>Envie uma mensagem e acompanhe a resposta da equipa.</p></div></div>
+          <form class="support-card" id="supportForm">
+            <div class="field"><label for="supportCategory">Tipo de mensagem</label><select id="supportCategory"><option value="duvida">Dúvida</option><option value="reclamacao">Reclamação</option><option value="outro">Outro assunto</option></select></div>
+            <div class="field"><label for="supportSubject">Assunto</label><input id="supportSubject" required minlength="3" maxlength="160"></div>
+            <div class="field"><label for="supportMessage">Mensagem</label><textarea id="supportMessage" required minlength="5" maxlength="5000"></textarea></div>
+            <button class="button button-primary" type="submit" id="sendSupportButton">Enviar mensagem</button>
+            <p class="status" id="supportStatus" role="status" aria-live="polite"></p>
+          </form>
+          <div class="support-list" id="supportList" aria-live="polite" aria-busy="true"><p class="loading-state">A processar...</p></div>
+        </section>
+
+        <section class="view" id="view-faqs" data-view="faqs" hidden>
+          <div class="view-heading"><div><p class="eyebrow">Ajuda</p><h1>Perguntas frequentes</h1><p>Respostas às dúvidas mais comuns.</p></div></div>
+          <div class="support-list" id="faqList" aria-live="polite" aria-busy="true"><p class="loading-state">A processar...</p></div>
+        </section>
+
+        <section class="view" id="view-definicoes" data-view="definicoes" hidden>
+          <div class="view-heading"><div><p class="eyebrow">A sua conta</p><h1>Definições</h1><p>Atualize os seus dados com segurança.</p></div></div>
+          <form class="settings-panel" id="profileForm">
+            <h2>Informações pessoais</h2>
+            <div class="field"><label for="profileName">Nome</label><input id="profileName" required minlength="2" maxlength="120" autocomplete="name"></div>
+            <div class="field"><label for="profilePhone">Telefone</label><input id="profilePhone" maxlength="40" autocomplete="tel"></div>
+            <div class="field"><label for="profilePassword">Confirme a sua palavra-passe atual</label><input id="profilePassword" type="password" required autocomplete="current-password"></div>
+            <button class="button button-primary" type="submit" id="saveProfileButton">Guardar perfil</button>
+            <p class="status" id="profileStatus" role="status" aria-live="polite"></p>
+          </form>
+          <form class="settings-panel" id="emailForm">
+            <h2>Email da conta</h2>
+            <p id="currentEmail"></p>
+            <div class="field"><label for="newEmail">Novo email</label><input id="newEmail" type="email" required maxlength="254" autocomplete="email"></div>
+            <div class="field"><label for="emailPassword">Confirme a sua palavra-passe atual</label><input id="emailPassword" type="password" required autocomplete="current-password"></div>
+            <button class="button button-secondary" type="submit" id="changeEmailButton">Enviar verificação</button>
+            <p class="status" id="emailStatus" role="status" aria-live="polite"></p>
+          </form>
+          <form class="settings-panel" id="passwordForm">
+            <h2>Palavra-passe</h2>
+            <div class="field"><label for="passwordCurrent">Palavra-passe atual</label><input id="passwordCurrent" type="password" required autocomplete="current-password"></div>
+            <div class="field"><label for="passwordNew">Nova palavra-passe</label><input id="passwordNew" type="password" required minlength="8" maxlength="200" autocomplete="new-password"></div>
+            <button class="button button-secondary" type="submit" id="changePasswordButton">Alterar palavra-passe</button>
+            <p class="status" id="passwordStatus" role="status" aria-live="polite"></p>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="tour-backdrop" id="welcomeTour" hidden>
+    <section class="tour-dialog" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourDescription">
+      <span class="tour-arrow" aria-hidden="true">➜</span>
+      <h2 id="tourTitle">Bem-vindo à comunidade!</h2>
+      <p id="tourDescription"></p>
+      <p class="status is-error" id="tourError" role="alert" aria-live="polite"></p>
+      <div class="tour-actions">
+        <button class="button button-secondary" id="skipTour" type="button">Saltar apresentação</button>
+        <button class="button button-primary" id="nextTour" type="button">Começar</button>
+      </div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="customer-session.js"></script>
+  <script>
+    const api = window.customerSession;
+    const money = new Intl.NumberFormat("pt-AO", { maximumFractionDigits: 2 });
+    const params = new URLSearchParams(window.location.search);
+    const requestedSection = params.get("section");
+    const sectionIds = new Set(["inicio", "promocoes", "favoritos", "carrinho", "notificacoes", "suporte", "faqs", "definicoes"]);
+    let profile = null;
+    let products = [];
+    let promotions = [];
+    let favorites = new Set();
+    let cart = [];
+    let tourIndex = -1;
+    let tourTarget = null;
+    let toastTimer;
+
+    function setStatus(id, message, isError = false) {
+      const element = document.getElementById(id);
+      element.textContent = message;
+      element.classList.toggle("is-error", isError);
+    }
+
+    function applyBlockRestrictions() {
+      const blocked = profile.bloqueado === true;
+      const banner = document.getElementById("accountBlockedBanner");
+      banner.hidden = !blocked;
+      if (blocked) {
+        document.getElementById("accountBlockedReason").textContent =
+          `Motivo indicado pela administração: ${profile.motivoBloqueio || "Não foi indicado um motivo."}`;
+      }
+      document.querySelectorAll(".nav button[data-section]").forEach(button => {
+        button.hidden = blocked && !["inicio", "suporte"].includes(button.dataset.section);
+      });
+      const otherOption = document.querySelector('#supportCategory option[value="outro"]');
+      if (otherOption) otherOption.hidden = blocked;
+    }
+
+    async function verifyShoppingAccess() {
+      if (profile.bloqueado) return false;
+      try {
+        profile = await request("/api/customer/profile");
+      } catch (error) {
+        console.error("Could not verify customer shopping permissions:", error);
+        showToast(`Não foi possível confirmar o acesso às compras: ${error.message}`);
+        return false;
+      }
+      if (!profile.bloqueado) return true;
+      applyBlockRestrictions();
+      renderProducts("productGrid", filteredProducts(), "Ainda não há produtos disponíveis.");
+      renderProducts("favoriteGrid", [], "Os favoritos estão indisponíveis para contas bloqueadas.");
+      renderCart();
+      showSection("inicio");
+      showToast("A conta foi bloqueada. Consulte o motivo e contacte a equipa.");
+      return false;
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { toast.hidden = true; }, 3200);
+    }
+
+    function setLoading(id, message) {
+      const container = document.getElementById(id);
+      container.setAttribute("aria-busy", "true");
+      container.replaceChildren(Object.assign(document.createElement("p"), {
+        className: "loading-state",
+        textContent: message || "A processar...",
+      }));
+    }
+
+    function setEmpty(id, message) {
+      const container = document.getElementById(id);
+      container.setAttribute("aria-busy", "false");
+      container.replaceChildren(Object.assign(document.createElement("p"), {
+        className: "empty-state",
+        textContent: message,
+      }));
+    }
+
+    async function request(path, { method = "GET", body } = {}) {
+      const options = { method, headers: {} };
+      if (body !== undefined) {
+        options.headers["Content-Type"] = "application/json";
+        options.body = JSON.stringify(body);
+      }
+      return api.request(path, options);
+    }
+
+    function showSection(section, updateUrl = true, markNotificationsRead = true) {
+      if (!sectionIds.has(section)) section = "inicio";
+      if (profile?.bloqueado && !["inicio", "suporte"].includes(section)) section = "inicio";
+      document.querySelectorAll("[data-view]").forEach(view => {
+        view.hidden = view.dataset.view !== section;
+      });
+      document.querySelectorAll(".nav button[data-section]").forEach(button => {
+        if (button.dataset.section === section) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      });
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("section", section);
+        history.replaceState(null, "", url);
+      }
+      document.getElementById("customerSidebar").classList.remove("is-open");
+      document.body.classList.remove("menu-open");
+      if (section === "notificacoes") loadNotifications(markNotificationsRead);
+      if (section === "suporte") loadMessages();
+    }
+
+    function productCard(product) {
+      const card = document.createElement("article");
+      card.className = "product-card";
+      const image = document.createElement("div");
+      image.className = "product-image";
+      if (product.imagem) {
+        const img = document.createElement("img");
+        img.src = product.imagem;
+        img.alt = product.nome ? `Imagem de ${product.nome}` : "Imagem do produto";
+        img.loading = "lazy";
+        img.addEventListener("error", () => { img.remove(); image.textContent = "Imagem indisponível"; }, { once: true });
+        image.appendChild(img);
+      } else {
+        image.textContent = "Imagem indisponível";
+      }
+      const top = document.createElement("div");
+      top.className = "product-card-top";
+      const copy = document.createElement("div");
+      if (product.categoria) {
+        const category = document.createElement("p");
+        category.className = "product-category";
+        category.textContent = product.categoria;
+        copy.appendChild(category);
+      }
+      const title = document.createElement("h3");
+      title.textContent = product.nome || "Produto";
+      const description = document.createElement("p");
+      description.className = "product-description";
+      description.textContent = product.descricao || "Sem descrição disponível.";
+      copy.append(title, description);
+      if (!profile.bloqueado) {
+        const favorite = document.createElement("button");
+        favorite.className = "favorite-button";
+        favorite.type = "button";
+        favorite.dataset.favoriteId = product.id;
+        favorite.setAttribute("aria-label", favorites.has(product.id) ? `Remover ${product.nome} dos favoritos` : `Adicionar ${product.nome} aos favoritos`);
+        favorite.setAttribute("aria-pressed", String(favorites.has(product.id)));
+        favorite.textContent = favorites.has(product.id) ? "♥" : "♡";
+        top.append(copy, favorite);
+      } else {
+        top.appendChild(copy);
+      }
+      const price = document.createElement("p");
+      price.className = "product-price";
+      price.textContent = `${money.format(Number(product.preco) || 0)} Kz`;
+      const actions = document.createElement("div");
+      actions.className = "product-actions";
+      if (!profile.bloqueado) {
+        const add = document.createElement("button");
+        add.className = "button button-primary";
+        add.type = "button";
+        add.dataset.cartId = product.id;
+        add.textContent = "Adicionar ao carrinho";
+        actions.appendChild(add);
+      }
+      card.append(image, top, price, actions);
+      return card;
+    }
+
+    function renderProducts(containerId, list, emptyText) {
+      const container = document.getElementById(containerId);
+      container.setAttribute("aria-busy", "false");
+      container.replaceChildren();
+      if (!list.length) {
+        container.appendChild(Object.assign(document.createElement("p"), { className: "empty-state", textContent: emptyText }));
+        return;
+      }
+      list.forEach(product => container.appendChild(productCard(product)));
+    }
+
+    function filteredProducts() {
+      const term = document.getElementById("productSearch").value.trim().toLocaleLowerCase("pt");
+      const category = document.getElementById("categoryFilter").value;
+      return products.filter(product =>
+        (!term || `${product.nome} ${product.descricao || ""}`.toLocaleLowerCase("pt").includes(term))
+        && (!category || product.categoria === category),
+      );
+    }
+
+    async function loadProducts() {
+      setLoading("productGrid");
+      try {
+        products = await request("/api/products");
+        if (!Array.isArray(products)) throw new Error("A API devolveu um catálogo inválido.");
+        const categories = [...new Set(products.map(product => product.categoria).filter(Boolean))].sort();
+        const filter = document.getElementById("categoryFilter");
+        filter.replaceChildren(new Option("Todas as categorias", ""));
+        categories.forEach(category => filter.add(new Option(category, category)));
+        renderProducts("productGrid", filteredProducts(), "Ainda não há produtos disponíveis.");
+        renderProducts("favoriteGrid", products.filter(product => favorites.has(product.id)), "Ainda não guardou produtos nos favoritos.");
+      } catch (error) {
+        console.error("Could not load customer catalog:", error);
+        setEmpty("productGrid", `Não foi possível carregar os produtos: ${error.message}`);
+        setEmpty("favoriteGrid", `Não foi possível carregar os favoritos: ${error.message}`);
+      }
+    }
+
+    async function toggleFavorite(productId) {
+      const exists = favorites.has(productId);
+      try {
+        await request(`/api/customer/favorites/${encodeURIComponent(productId)}`, { method: exists ? "DELETE" : "PUT" });
+        if (exists) favorites.delete(productId);
+        else favorites.add(productId);
+        renderProducts("productGrid", filteredProducts(), "Ainda não há produtos disponíveis.");
+        renderProducts("favoriteGrid", products.filter(product => favorites.has(product.id)), "Ainda não guardou produtos nos favoritos.");
+        showToast(exists ? "Produto removido dos favoritos." : "Produto guardado nos favoritos.");
+      } catch (error) {
+        console.error("Could not update favorite:", error);
+        showToast(`Não foi possível atualizar os favoritos: ${error.message}`);
+      }
+    }
+
+    function cartStorageKey() { return `customerCart:${profile.id}`; }
+
+    function renderCart() {
+      const container = document.getElementById("cartItems");
+      container.replaceChildren();
+      const count = cart.reduce((total, item) => total + item.quantidade, 0);
+      const badge = document.getElementById("cartCount");
+      badge.textContent = String(count);
+      badge.hidden = count === 0;
+      if (!cart.length) {
+        container.appendChild(Object.assign(document.createElement("p"), { className: "empty-state", textContent: "O carrinho está vazio." }));
+      } else {
+        cart.forEach(item => {
+          const row = document.createElement("div");
+          row.className = "cart-item";
+          const details = document.createElement("p");
+          details.textContent = `${item.nome} · ${money.format(item.preco)} Kz`;
+          const actions = document.createElement("div");
+          actions.className = "cart-quantity";
+          for (const [label, delta] of [["−", -1], ["+", 1]]) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = label;
+            button.setAttribute("aria-label", `${delta > 0 ? "Aumentar" : "Diminuir"} quantidade de ${item.nome}`);
+            button.addEventListener("click", () => changeCart(item.id, delta));
+            actions.appendChild(button);
+          }
+          const quantity = document.createElement("span");
+          quantity.textContent = String(item.quantidade);
+          const remove = document.createElement("button");
+          remove.className = "button button-danger";
+          remove.type = "button";
+          remove.textContent = "Remover";
+          remove.addEventListener("click", () => removeCart(item.id));
+          actions.append(quantity, remove);
+          row.append(details, actions);
+          container.appendChild(row);
+        });
+      }
+      const total = cart.reduce((sum, item) => sum + item.preco * item.quantidade, 0);
+      document.getElementById("cartTotal").textContent = `${money.format(total)} Kz`;
+      document.getElementById("checkoutButton").disabled = cart.length === 0 || profile.bloqueado;
+      if (profile?.id) localStorage.setItem(cartStorageKey(), JSON.stringify(cart));
+    }
+
+    async function addToCart(productId) {
+      if (!await verifyShoppingAccess()) return;
+      const product = products.find(item => item.id === productId);
+      if (!product) return;
+      const existing = cart.find(item => item.id === productId);
+      if (existing) existing.quantidade += 1;
+      else cart.push({ id: product.id, nome: product.nome, preco: Number(product.preco), quantidade: 1 });
+      renderCart();
+      showToast(`${product.nome} adicionado ao carrinho.`);
+    }
+
+    async function changeCart(productId, delta) {
+      if (!await verifyShoppingAccess()) return;
+      const item = cart.find(product => product.id === productId);
+      if (!item) return;
+      item.quantidade += delta;
+      if (item.quantidade <= 0) cart = cart.filter(product => product.id !== productId);
+      renderCart();
+    }
+
+    async function removeCart(productId) {
+      if (!await verifyShoppingAccess()) return;
+      cart = cart.filter(product => product.id !== productId);
+      renderCart();
+    }
+
+    async function loadPromotions() {
+      setLoading("promotionGrid");
+      try {
+        promotions = await request("/api/promotions/all");
+        if (!Array.isArray(promotions)) throw new Error("A API devolveu uma lista de promoções inválida.");
+        const container = document.getElementById("promotionGrid");
+        container.replaceChildren();
+        container.setAttribute("aria-busy", "false");
+        if (!promotions.length) {
+          setEmpty("promotionGrid", "Ainda não há promoções publicadas.");
+          return;
+        }
+        promotions.forEach(promotion => {
+          const card = document.createElement("article");
+          card.className = "promotion-card";
+          const title = document.createElement("h3");
+          title.textContent = promotion.titulo;
+          const summary = document.createElement("p");
+          summary.textContent = promotion.resumo;
+          const description = document.createElement("p");
+          description.textContent = promotion.descricao;
+          card.append(title, summary, description);
+          container.appendChild(card);
+        });
+      } catch (error) {
+        console.error("Could not load promotions:", error);
+        setEmpty("promotionGrid", `Não foi possível carregar as promoções: ${error.message}`);
+      }
+    }
+
+    async function loadFavorites() {
+      setLoading("favoriteGrid");
+      try {
+        const result = await request("/api/customer/favorites");
+        if (!Array.isArray(result)) throw new Error("A API devolveu uma lista de favoritos inválida.");
+        favorites = new Set(result);
+        if (products.length) {
+          renderProducts("productGrid", filteredProducts(), "Ainda não há produtos disponíveis.");
+          renderProducts("favoriteGrid", products.filter(product => favorites.has(product.id)), "Ainda não guardou produtos nos favoritos.");
+        }
+      } catch (error) {
+        console.error("Could not load favorites:", error);
+        setEmpty("favoriteGrid", `Não foi possível carregar os favoritos: ${error.message}`);
+      }
+    }
+
+    async function loadNotifications(markRead = false) {
+      setLoading("notificationList");
+      try {
+        const notifications = await request("/api/customer/notifications");
+        if (!Array.isArray(notifications)) throw new Error("A API devolveu notificações inválidas.");
+        const unread = notifications.filter(notification => !notification.lida).length;
+        const badge = document.getElementById("notificationCount");
+        badge.textContent = String(unread);
+        badge.hidden = unread === 0;
+        const container = document.getElementById("notificationList");
+        container.replaceChildren();
+        container.setAttribute("aria-busy", "false");
+        if (!notifications.length) {
+          setEmpty("notificationList", "Ainda não há notificações.");
+          return;
+        }
+        notifications.forEach(notification => {
+          const card = document.createElement("article");
+          card.className = `notification-card${notification.lida ? "" : " is-unread"}`;
+          const title = document.createElement("h3");
+          title.textContent = notification.titulo;
+          const description = document.createElement("p");
+          description.textContent = notification.descricao;
+          const meta = document.createElement("p");
+          meta.className = "notification-meta";
+          meta.textContent = `${notification.tipo === "resposta" ? "Resposta da loja" : "Nova promoção"} · ${new Date(notification.criado_em).toLocaleString("pt-PT")}${notification.lida ? "" : " · Nova"}`;
+          card.append(title, description, meta);
+          container.appendChild(card);
+        });
+        if (unread && markRead) {
+          await request("/api/customer/notifications/read", { method: "POST" });
+          badge.hidden = true;
+        }
+      } catch (error) {
+        console.error("Could not load notifications:", error);
+        setEmpty("notificationList", `Não foi possível carregar as notificações: ${error.message}`);
+      }
+    }
+
+    function renderMessages(messages) {
+      const container = document.getElementById("supportList");
+      container.replaceChildren();
+      container.setAttribute("aria-busy", "false");
+      if (!messages.length) {
+        setEmpty("supportList", "Ainda não enviou mensagens à loja.");
+        return;
+      }
+      messages.forEach(message => {
+        const card = document.createElement("article");
+        card.className = "support-card";
+        const title = document.createElement("h3");
+        title.textContent = message.assunto;
+        const meta = document.createElement("p");
+        meta.className = "support-meta";
+        meta.textContent = `${message.categoria} · ${new Date(message.criado_em).toLocaleString("pt-PT")} · ${message.estado === "answered" ? "Respondida" : "A aguardar resposta"}`;
+        const text = document.createElement("p");
+        text.className = "support-text";
+        text.textContent = message.mensagem;
+        card.append(title, meta, text);
+        if (message.resposta) {
+          const reply = document.createElement("div");
+          reply.className = "support-reply";
+          const heading = document.createElement("strong");
+          heading.textContent = "Resposta da loja";
+          const answer = document.createElement("p");
+          answer.className = "support-text";
+          answer.textContent = message.resposta;
+          reply.append(heading, answer);
+          card.appendChild(reply);
+        }
+        container.appendChild(card);
+      });
+    }
+
+    async function loadMessages() {
+      setLoading("supportList");
+      try {
+        const messages = await request("/api/customer/messages");
+        if (!Array.isArray(messages)) throw new Error("A API devolveu mensagens inválidas.");
+        renderMessages(messages);
+      } catch (error) {
+        console.error("Could not load customer messages:", error);
+        setEmpty("supportList", `Não foi possível carregar as mensagens: ${error.message}`);
+      }
+    }
+
+    async function loadFaqs() {
+      setLoading("faqList");
+      try {
+        const faqs = await request("/api/faqs");
+        if (!Array.isArray(faqs)) throw new Error("A API devolveu perguntas frequentes inválidas.");
+        const container = document.getElementById("faqList");
+        container.replaceChildren();
+        container.setAttribute("aria-busy", "false");
+        if (!faqs.length) {
+          setEmpty("faqList", "Ainda não há perguntas frequentes.");
+          return;
+        }
+        faqs.forEach(faq => {
+          const card = document.createElement("article");
+          card.className = "faq-card";
+          const question = document.createElement("h3");
+          question.textContent = faq.pergunta;
+          const answer = document.createElement("p");
+          answer.textContent = faq.resposta;
+          card.append(question, answer);
+          container.appendChild(card);
+        });
+      } catch (error) {
+        console.error("Could not load FAQs:", error);
+        setEmpty("faqList", `Não foi possível carregar as perguntas: ${error.message}`);
+      }
+    }
+
+    function showTourStep(index) {
+      if (tourTarget) tourTarget.classList.remove("tour-highlight");
+      tourIndex = index;
+      const steps = [
+        { section: "inicio", title: "Bem-vindo à comunidade!", text: "Explore os produtos e adicione ao carrinho ou guarde os seus favoritos para encontrar mais tarde." },
+        { section: "promocoes", title: "Promoções", text: "Veja aqui as ofertas e novidades publicadas pela loja." },
+        { section: "favoritos", title: "Os seus favoritos", text: "Os produtos favoritos ficam associados à sua conta e disponíveis noutros dispositivos." },
+        { section: "carrinho", title: "Carrinho", text: "Reveja os produtos e envie um pedido com os seus dados de entrega." },
+        { section: "notificacoes", title: "Notificações", text: "Acompanhe novas promoções e respostas às suas mensagens." },
+        { section: "suporte", title: "Dúvidas e reclamações", text: "Envie uma pergunta ou reclamação e acompanhe a resposta da equipa." },
+        { section: "faqs", title: "Perguntas frequentes", text: "Consulte rapidamente respostas às dúvidas mais comuns." },
+        { section: "definicoes", title: "Definições", text: "Atualize o seu nome e telefone; alterações à conta pedem confirmação da palavra-passe ou do email." },
+      ];
+      if (index >= steps.length) {
+        finishTour();
+        return;
+      }
+      const step = steps[index];
+      showSection(step.section, false, false);
+      tourTarget = document.querySelector(`[data-tour="${step.section}"]`);
+      if (tourTarget) {
+        tourTarget.classList.add("tour-highlight");
+        tourTarget.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }
+      document.getElementById("tourTitle").textContent = step.title;
+      document.getElementById("tourDescription").textContent = step.text;
+      document.getElementById("nextTour").textContent = index === steps.length - 1 ? "Concluir" : "Seguinte";
+    }
+
+    async function finishTour() {
+      const next = document.getElementById("nextTour");
+      const skip = document.getElementById("skipTour");
+      next.disabled = true;
+      skip.disabled = true;
+      setStatus("tourError", "");
+      try {
+        await request("/api/customer/onboarding/complete", { method: "POST" });
+        profile.introducaoConcluida = true;
+        document.getElementById("welcomeTour").hidden = true;
+        if (tourTarget) tourTarget.classList.remove("tour-highlight");
+        tourTarget = null;
+        showSection(requestedSection && sectionIds.has(requestedSection) ? requestedSection : "inicio");
+      } catch (error) {
+        console.error("Could not save onboarding completion:", error);
+        setStatus("tourError", `Não foi possível guardar a apresentação: ${error.message}. Tente novamente.`, true);
+      } finally {
+        next.disabled = false;
+        skip.disabled = false;
+      }
+    }
+
+    async function loadProfile() {
+      profile = await request("/api/customer/profile");
+      if (!profile || !profile.id) throw new Error("A API devolveu um perfil inválido.");
+      applyBlockRestrictions();
+      document.getElementById("customerName").textContent = profile.nome;
+      document.getElementById("customerAvatar").textContent = Array.from(profile.nome.trim())[0]?.toLocaleUpperCase() || "C";
+      document.getElementById("storeName").textContent = "Bué de Alimentos";
+      document.getElementById("brandMark").textContent = "B";
+      document.getElementById("profileName").value = profile.nome || "";
+      document.getElementById("profilePhone").value = profile.contacto || "";
+      document.getElementById("currentEmail").textContent = `Email atual: ${profile.email}`;
+      document.getElementById("checkoutName").value = profile.nome || "";
+      document.getElementById("checkoutPhone").value = profile.contacto || "";
+      const savedCart = localStorage.getItem(cartStorageKey());
+      if (savedCart) {
+        try {
+          const parsed = JSON.parse(savedCart);
+          if (Array.isArray(parsed)) cart = parsed.filter(item =>
+            typeof item.id === "string" && Number.isFinite(Number(item.preco)) && Number.isInteger(item.quantidade) && item.quantidade > 0,
+          );
+        } catch (error) {
+          console.error("Could not read saved customer cart:", error);
+          localStorage.removeItem(cartStorageKey());
+        }
+      }
+      renderCart();
+      if (!profile.bloqueado && !profile.introducaoConcluida) {
+        document.getElementById("welcomeTour").hidden = false;
+        showTourStep(0);
+      } else {
+        showSection(requestedSection && sectionIds.has(requestedSection) ? requestedSection : "inicio", false);
+      }
+    }
+
+    document.querySelector(".nav").addEventListener("click", event => {
+      const button = event.target.closest("button[data-section]");
+      if (button) showSection(button.dataset.section);
+    });
+    document.getElementById("mobileMenuButton").addEventListener("click", () => {
+      document.getElementById("customerSidebar").classList.toggle("is-open");
+      document.body.classList.toggle("menu-open");
+    });
+    document.body.addEventListener("click", event => {
+      if (document.body.classList.contains("menu-open") && !event.target.closest("#customerSidebar") && !event.target.closest("#mobileMenuButton")) {
+        document.getElementById("customerSidebar").classList.remove("is-open");
+        document.body.classList.remove("menu-open");
+      }
+    });
+    document.getElementById("logoutButton").addEventListener("click", () => {
+      api.clear();
+      window.location.replace("index.html");
+    });
+    document.getElementById("productGrid").addEventListener("click", event => {
+      const favorite = event.target.closest("button[data-favorite-id]");
+      const add = event.target.closest("button[data-cart-id]");
+      if (favorite) toggleFavorite(favorite.dataset.favoriteId);
+      if (add) addToCart(add.dataset.cartId);
+    });
+    document.getElementById("favoriteGrid").addEventListener("click", event => {
+      const favorite = event.target.closest("button[data-favorite-id]");
+      const add = event.target.closest("button[data-cart-id]");
+      if (favorite) toggleFavorite(favorite.dataset.favoriteId);
+      if (add) addToCart(add.dataset.cartId);
+    });
+    document.getElementById("productSearch").addEventListener("input", () => {
+      renderProducts("productGrid", filteredProducts(), "Nenhum produto corresponde à pesquisa.");
+    });
+    document.getElementById("categoryFilter").addEventListener("change", () => {
+      renderProducts("productGrid", filteredProducts(), "Nenhum produto corresponde a esta categoria.");
+    });
+    document.getElementById("refreshNotifications").addEventListener("click", loadNotifications);
+    document.getElementById("nextTour").addEventListener("click", () => showTourStep(tourIndex + 1));
+    document.getElementById("skipTour").addEventListener("click", finishTour);
+
+    document.getElementById("checkoutForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!cart.length || profile.bloqueado) return;
+      const button = document.getElementById("checkoutButton");
+      button.disabled = true;
+      setStatus("checkoutStatus", "A enviar o pedido...");
+      try {
+        await request("/api/orders", {
+          method: "POST",
+          body: {
+            cliente: document.getElementById("checkoutName").value.trim(),
+            contacto: document.getElementById("checkoutPhone").value.trim(),
+            morada: document.getElementById("checkoutAddress").value.trim(),
+            itens: cart.map(item => ({ produto_id: item.id, quantidade: item.quantidade })),
+          },
+        });
+        cart = [];
+        renderCart();
+        document.getElementById("checkoutAddress").value = "";
+        setStatus("checkoutStatus", "Pedido enviado com sucesso.");
+      } catch (error) {
+        console.error("Could not submit customer order:", error);
+        setStatus("checkoutStatus", error.message || "Não foi possível enviar o pedido.", true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("supportForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("sendSupportButton");
+      button.disabled = true;
+      setStatus("supportStatus", "A enviar a mensagem...");
+      try {
+        await request("/api/customer/messages", {
+          method: "POST",
+          body: {
+            categoria: document.getElementById("supportCategory").value,
+            assunto: document.getElementById("supportSubject").value.trim(),
+            mensagem: document.getElementById("supportMessage").value.trim(),
+          },
+        });
+        event.currentTarget.reset();
+        setStatus("supportStatus", "Mensagem enviada. A resposta ficará disponível nesta área.");
+        await loadMessages();
+      } catch (error) {
+        console.error("Could not send customer message:", error);
+        setStatus("supportStatus", error.message || "Não foi possível enviar a mensagem.", true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("profileForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("saveProfileButton");
+      button.disabled = true;
+      setStatus("profileStatus", "A guardar o perfil...");
+      try {
+        profile = await request("/api/customer/profile", {
+          method: "PATCH",
+          body: {
+            nome: document.getElementById("profileName").value.trim(),
+            contacto: document.getElementById("profilePhone").value.trim(),
+            currentPassword: document.getElementById("profilePassword").value,
+          },
+        });
+        localStorage.setItem("customerName", profile.nome);
+        document.getElementById("customerName").textContent = profile.nome;
+        document.getElementById("customerAvatar").textContent = Array.from(profile.nome.trim())[0]?.toLocaleUpperCase() || "C";
+        document.getElementById("checkoutName").value = profile.nome;
+        document.getElementById("checkoutPhone").value = profile.contacto;
+        document.getElementById("profilePassword").value = "";
+        setStatus("profileStatus", "Perfil atualizado com sucesso.");
+      } catch (error) {
+        console.error("Could not update customer profile:", error);
+        setStatus("profileStatus", error.message || "Não foi possível guardar o perfil.", true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("emailForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("changeEmailButton");
+      button.disabled = true;
+      setStatus("emailStatus", "A pedir alteração do email...");
+      try {
+        const result = await request("/api/customer/email-change", {
+          method: "POST",
+          body: {
+            email: document.getElementById("newEmail").value.trim(),
+            currentPassword: document.getElementById("emailPassword").value,
+          },
+        });
+        document.getElementById("emailForm").reset();
+        setStatus("emailStatus", result.message);
+      } catch (error) {
+        console.error("Could not request customer email change:", error);
+        setStatus("emailStatus", error.message || "Não foi possível alterar o email.", true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    document.getElementById("passwordForm").addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = document.getElementById("changePasswordButton");
+      button.disabled = true;
+      setStatus("passwordStatus", "A alterar a palavra-passe...");
+      try {
+        const result = await request("/api/customer/password", {
+          method: "POST",
+          body: {
+            currentPassword: document.getElementById("passwordCurrent").value,
+            newPassword: document.getElementById("passwordNew").value,
+          },
+        });
+        event.currentTarget.reset();
+        setStatus("passwordStatus", result.message);
+      } catch (error) {
+        console.error("Could not change customer password:", error);
+        setStatus("passwordStatus", error.message || "Não foi possível alterar a palavra-passe.", true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    async function initialize() {
+      if (!api.isSignedIn()) {
+        window.location.replace("customer-auth.html?mode=login");
+        return;
+      }
+      try {
+        await loadProfile();
+        if (profile.bloqueado) {
+          await Promise.all([loadStoreSettings(), loadProducts()]);
+          await loadMessages();
+          showSection("inicio", false);
+          return;
+        }
+        await Promise.all([loadStoreSettings(), loadProducts(), loadPromotions(), loadFavorites(), loadFaqs(), loadNotifications(false)]);
+        if (requestedSection && sectionIds.has(requestedSection)) showSection(requestedSection, false);
+      } catch (error) {
+        console.error("Could not initialize customer panel:", error);
+        if (!api.isSignedIn()) {
+          window.location.replace("customer-auth.html?mode=login");
+          return;
+        }
+        document.getElementById("customerName").textContent = "Conta indisponível";
+        showToast(`Não foi possível carregar a conta: ${error.message}`);
+      }
+    }
+
+    async function loadStoreSettings() {
+      try {
+        const settings = await request("/api/settings");
+        if (typeof settings?.siteName !== "string") throw new Error("A API devolveu definições inválidas.");
+        document.getElementById("storeName").textContent = settings.siteName;
+        document.getElementById("brandMark").textContent = Array.from(settings.siteName.trim())[0]?.toLocaleUpperCase() || "L";
+        document.title = `Área do cliente | ${settings.siteName}`;
+      } catch (error) {
+        console.error("Could not load customer panel store name:", error);
+        document.getElementById("storeName").textContent = "Loja";
+      }
+    }
+
+    initialize();
+  </script>
+</body>
+</html>

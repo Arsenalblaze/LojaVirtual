@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>Entrar | Bué de Alimentos</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17241d;
+      --muted: #78827b;
+      --line: #e8ede8;
+      --surface: #fff;
+      --canvas: #f5f7f4;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --green: #27734c;
+      --green-soft: #eaf4ed;
+      --shadow: 0 20px 55px rgba(27, 50, 36, .12);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      display: grid;
+      min-width: 0;
+      min-height: 100vh;
+      grid-template-rows: auto 1fr auto;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 12% 10%, rgba(39, 115, 76, .08), transparent 34rem),
+        var(--canvas);
+      color: var(--ink);
+    }
+
+    a { color: inherit; }
+    button, input { font: inherit; }
+
+    .auth-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 20px clamp(18px, 5vw, 64px);
+    }
+
+    .brand {
+      display: inline-flex;
+      min-width: 0;
+      align-items: center;
+      gap: 11px;
+      color: var(--ink);
+      font-size: .94rem;
+      font-weight: 750;
+      letter-spacing: -.025em;
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 13px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 1.15rem;
+      font-weight: 850;
+    }
+
+    .back-link {
+      color: #53645a;
+      font-size: .84rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+
+    .back-link:hover { color: var(--green); }
+
+    main {
+      display: grid;
+      place-items: center;
+      padding: 28px 18px 48px;
+    }
+
+    .auth-card {
+      width: min(100%, 470px);
+      padding: clamp(24px, 5vw, 40px);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .auth-mark {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      place-items: center;
+      margin-bottom: 20px;
+      border-radius: 15px;
+      background: #eaf1ff;
+      color: var(--blue);
+    }
+
+    .auth-mark svg { width: 23px; height: 23px; }
+
+    .eyebrow {
+      margin: 0 0 7px;
+      color: var(--green);
+      font-size: .68rem;
+      font-weight: 800;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.7rem, 5vw, 2.1rem);
+      letter-spacing: -.045em;
+      line-height: 1.15;
+    }
+
+    .auth-intro {
+      margin: 10px 0 25px;
+      color: var(--muted);
+      font-size: .92rem;
+      line-height: 1.6;
+    }
+
+    .auth-form[hidden] { display: none; }
+
+    .field { margin-top: 16px; }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      color: #435148;
+      font-size: .82rem;
+      font-weight: 650;
+    }
+
+    input {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 13px;
+      border: 1px solid #dfe6e0;
+      border-radius: 10px;
+      outline: none;
+      background: #fff;
+      color: var(--ink);
+      font-size: .92rem;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    input:focus-visible {
+      border-color: #83a8f5;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, .13);
+    }
+
+    .password-hint {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: .75rem;
+    }
+
+    .auth-submit {
+      display: inline-flex;
+      width: 100%;
+      min-height: 48px;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin-top: 22px;
+      padding: 11px 16px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--blue);
+      box-shadow: 0 6px 15px rgba(37, 99, 235, .16);
+      color: #fff;
+      cursor: pointer;
+      font-size: .9rem;
+      font-weight: 700;
+      transition: background .18s ease, transform .18s ease;
+    }
+
+    .auth-submit:hover { background: var(--blue-dark); }
+    .auth-submit:active { transform: translateY(1px); }
+    .auth-submit:disabled { cursor: wait; opacity: .7; }
+
+    .auth-message {
+      display: none;
+      margin: 15px 0 0;
+      padding: 11px 12px;
+      border: 1px solid #f1d4d4;
+      border-radius: 9px;
+      background: #fff6f6;
+      color: #9e3030;
+      font-size: .84rem;
+      line-height: 1.5;
+    }
+
+    .auth-message.is-visible { display: block; }
+    .auth-message.is-success {
+      border-color: #d3e8d8;
+      background: #f2faf4;
+      color: #28643c;
+    }
+
+    .auth-switch {
+      margin: 22px 0 0;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .86rem;
+      text-align: center;
+    }
+
+    .auth-switch a {
+      color: var(--blue-dark);
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .auth-switch a:hover { text-decoration: underline; }
+
+    footer {
+      padding: 18px;
+      color: #78827b;
+      font-size: .76rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header class="auth-topbar">
+    <a class="brand" href="index.html">
+      <span class="brand-mark" aria-hidden="true">B</span>
+      <span>Bué de Alimentos</span>
+    </a>
+    <a class="back-link" href="index.html">Voltar à loja</a>
+  </header>
+
+  <main>
+    <section class="auth-card" aria-labelledby="authTitle">
+      <div class="auth-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"></circle><path d="M5 21a7 7 0 0 1 14 0"></path>
+        </svg>
+      </div>
+      <p class="eyebrow">Área do cliente</p>
+      <h1 id="authTitle">Inicie sessão</h1>
+      <p class="auth-intro" id="authIntro">Entre na sua conta para continuar a sua experiência na loja.</p>
+
+      <form class="auth-form" id="loginForm">
+        <div class="field">
+          <label for="loginEmail">Email</label>
+          <input id="loginEmail" name="email" type="email" autocomplete="email" required maxlength="254">
+        </div>
+        <div class="field">
+          <label for="loginPassword">Palavra-passe</label>
+          <input id="loginPassword" name="password" type="password" autocomplete="current-password" required maxlength="200">
+        </div>
+        <button class="auth-submit" type="submit">Entrar na minha conta</button>
+      </form>
+
+      <form class="auth-form" id="signupForm" hidden>
+        <div class="field">
+          <label for="signupName">Nome</label>
+          <input id="signupName" name="nome" type="text" autocomplete="name" required minlength="2" maxlength="120">
+        </div>
+        <div class="field">
+          <label for="signupEmail">Email</label>
+          <input id="signupEmail" name="email" type="email" autocomplete="email" required maxlength="254">
+        </div>
+        <div class="field">
+          <label for="signupPassword">Palavra-passe</label>
+          <input id="signupPassword" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="200">
+          <p class="password-hint">Use pelo menos 8 caracteres.</p>
+        </div>
+        <button class="auth-submit" type="submit">Criar conta</button>
+      </form>
+
+      <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+      <p class="auth-switch" id="authSwitch"></p>
+    </section>
+  </main>
+
+  <footer>Bué de Alimentos · A sua loja, sempre por perto.</footer>
+
+  <script src="customer-session.js"></script>
+  <script>
+    const API_BASE_URL = ["localhost", "127.0.0.1"].includes(window.location.hostname)
+      ? "http://localhost:3000"
+      : "";
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+    const authMessage = document.getElementById("authMessage");
+    const returnToSupport = new URLSearchParams(window.location.search).get("next") === "support";
+    if (window.customerSession.isSignedIn()) {
+      window.location.replace(returnToSupport ? "customer.html?section=suporte" : "customer.html");
+    }
+    let authMode = new URLSearchParams(window.location.search).get("mode") === "register"
+      ? "register"
+      : "login";
+
+    function showAuthMode(mode) {
+      authMode = mode;
+      const registering = mode === "register";
+      loginForm.hidden = registering;
+      signupForm.hidden = !registering;
+      document.getElementById("authTitle").textContent = registering ? "Crie a sua conta" : "Inicie sessão";
+      document.getElementById("authIntro").textContent = registering
+        ? "Registe-se para acompanhar a sua experiência na loja."
+        : "Entre na sua conta para continuar a sua experiência na loja.";
+      const next = returnToSupport ? "&amp;next=support" : "";
+      document.getElementById("authSwitch").innerHTML = registering
+        ? `Já tem conta? <a href="customer-auth.html?mode=login${next}">Inicie sessão</a>`
+        : `Ainda não tem conta? <a href="customer-auth.html?mode=register${next}">Cadastre-se</a>`;
+      document.title = registering ? "Criar conta | Bué de Alimentos" : "Entrar | Bué de Alimentos";
+    }
+
+    function setAuthMessage(message, success = false) {
+      authMessage.textContent = message;
+      authMessage.classList.toggle("is-success", success);
+      authMessage.classList.toggle("is-visible", Boolean(message));
+    }
+
+    async function submitCustomerAuth(event) {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const submit = form.querySelector('button[type="submit"]');
+      const registering = authMode === "register";
+      const body = registering
+        ? {
+            nome: document.getElementById("signupName").value.trim(),
+            email: document.getElementById("signupEmail").value.trim(),
+            password: document.getElementById("signupPassword").value,
+          }
+        : {
+            email: document.getElementById("loginEmail").value.trim(),
+            password: document.getElementById("loginPassword").value,
+          };
+
+      setAuthMessage("");
+      submit.disabled = true;
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/customer/${registering ? "signup" : "login"}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result.error || "Não foi possível concluir a autenticação.");
+        }
+
+        if (!result.access_token) {
+          setAuthMessage(result.message || "Conta criada. Verifique o seu email para a confirmar.", true);
+          signupForm.reset();
+          return;
+        }
+
+        window.customerSession.save(result);
+        try {
+          const customerId = result.utilizador?.id;
+          const guestCart = JSON.parse(localStorage.getItem("guestCart") || "[]");
+          if (customerId && Array.isArray(guestCart) && guestCart.length) {
+            const customerCartKey = `customerCart:${customerId}`;
+            const existingCart = JSON.parse(localStorage.getItem(customerCartKey) || "[]");
+            const merged = Array.isArray(existingCart)
+              ? existingCart.filter(item =>
+                typeof item.id === "string"
+                && typeof item.nome === "string"
+                && Number.isFinite(Number(item.preco))
+                && Number.isInteger(item.quantidade)
+                && item.quantidade > 0,
+              ).map(item => ({
+                id: item.id,
+                nome: item.nome,
+                preco: Number(item.preco),
+                quantidade: item.quantidade,
+              }))
+              : [];
+            guestCart.forEach(item => {
+              if (typeof item.id !== "string" || typeof item.nome !== "string"
+                || !Number.isFinite(Number(item.preco))
+                || !Number.isInteger(item.quantidade) || item.quantidade <= 0) return;
+              const existing = merged.find(candidate => candidate.id === item.id);
+              if (existing) existing.quantidade += item.quantidade;
+              else merged.push({
+                id: item.id,
+                nome: item.nome,
+                preco: Number(item.preco),
+                quantidade: item.quantidade,
+              });
+            });
+            localStorage.setItem(customerCartKey, JSON.stringify(merged));
+            localStorage.removeItem("guestCart");
+          }
+        } catch (error) {
+          console.error("Could not merge guest cart after login:", error);
+        }
+        window.location.href = returnToSupport ? "customer.html?section=suporte" : "customer.html?welcome=1";
+      } catch (error) {
+        console.error("Customer authentication failed:", error);
+        setAuthMessage(error instanceof TypeError
+          ? window.location.protocol === "file:"
+            ? "Abra esta página pelo Live Server e confirme se a API está ativa em localhost:3000."
+            : "Não foi possível ligar à API. Confirme se a plataforma está acessível e se a API está configurada."
+          : error.message || "Não foi possível concluir a autenticação.");
+      } finally {
+        submit.disabled = false;
+      }
+    }
+
+    loginForm.addEventListener("submit", submitCustomerAuth);
+    signupForm.addEventListener("submit", submitCustomerAuth);
+    showAuthMode(authMode);
+  </script>
+</body>
+</html>
